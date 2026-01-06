@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce Korea - AI CRM 플랫폼</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 로딩 애니메이션 */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #2d1b69 0%, #1a0b3d 50%, #0f0520 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .loading-logo {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #8b5cf6, #c084fc, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s infinite;
+            margin-bottom: 30px;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(139, 92, 246, 0.2);
+            border-top: 4px solid #8b5cf6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        /* 태양빛 반사 보랏빛 우주 배경 */
+        .space-background {
+            background: 
+                linear-gradient(45deg, transparent 30%, rgba(139, 92, 246, 0.1) 50%, transparent 70%),
+                linear-gradient(-45deg, transparent 20%, rgba(168, 85, 247, 0.08) 40%, transparent 60%),
+                linear-gradient(135deg, transparent 40%, rgba(196, 132, 252, 0.06) 60%, transparent 80%),
+                radial-gradient(ellipse at center, #1a0b3d 0%, #0f0520 50%, #000000 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            animation: sunlightReflection 12s ease-in-out infinite;
+        }
+        
+        /* 태양빛 반사 애니메이션 */
+        @keyframes sunlightReflection {
+            0% {
+                background-position: 0% 0%, 100% 100%, 0% 100%;
+                filter: hue-rotate(0deg);
+            }
+            33% {
+                background-position: 100% 0%, 0% 0%, 100% 0%;
+                filter: hue-rotate(10deg);
+            }
+            66% {
+                background-position: 0% 100%, 100% 0%, 0% 0%;
+                filter: hue-rotate(-10deg);
+            }
+            100% {
+                background-position: 0% 0%, 100% 100%, 0% 100%;
+                filter: hue-rotate(0deg);
+            }
+        }
+        
+        /* 추가 광선 효과 */
+        .space-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.03) 50%, transparent 100%),
+                linear-gradient(0deg, transparent 0%, rgba(168, 85, 247, 0.02) 50%, transparent 100%);
+            animation: lightBeams 15s linear infinite;
+        }
+        
+        @keyframes lightBeams {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 별들의 자연스러운 떠다니는 효과 */
+        @keyframes starFloat1 {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(-10px) translateX(5px); }
+            50% { transform: translateY(-5px) translateX(-3px); }
+            75% { transform: translateY(-15px) translateX(8px); }
+        }
+        
+        @keyframes starFloat2 {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            33% { transform: translateY(8px) translateX(-6px); }
+            66% { transform: translateY(-12px) translateX(4px); }
+        }
+        
+        @keyframes starFloat3 {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            20% { transform: translateY(-8px) translateX(-4px); }
+            40% { transform: translateY(6px) translateX(7px); }
+            60% { transform: translateY(-10px) translateX(-2px); }
+            80% { transform: translateY(4px) translateX(5px); }
+        }
+        
+        /* 별 그룹별 추가 애니메이션 */
+        .star-group-1 {
+            animation: starFloat1 8s ease-in-out infinite, twinkle 3s infinite;
+        }
+        
+        .star-group-2 {
+            animation: starFloat2 10s ease-in-out infinite, twinkle 3s infinite;
+        }
+        
+        .star-group-3 {
+            animation: starFloat3 12s ease-in-out infinite, twinkle 3s infinite;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute !important;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+            transition: transform 0.2s ease-out;
+            z-index: 100 !important;
+            display: block !important;
+            visibility: visible !important;
+            pointer-events: none;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { 
+                opacity: 0.8;
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            25% {
+                opacity: 0.9;
+                transform: scale(1.2);
+                filter: brightness(1.3);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.5);
+                filter: brightness(2);
+            }
+            75% {
+                opacity: 0.95;
+                transform: scale(1.3);
+                filter: brightness(1.6);
+            }
+        }
+        
+        .star.small {
+            width: 3px;
+            height: 3px;
+            background: #ffffff;
+            box-shadow: 0 0 6px #ffffff, 0 0 12px rgba(255, 255, 255, 0.5);
+        }
+        
+        .star.medium {
+            width: 4px;
+            height: 4px;
+            background: #c084fc;
+            box-shadow: 0 0 8px #c084fc, 0 0 16px rgba(196, 132, 252, 0.6);
+        }
+        
+        .star.large {
+            width: 5px;
+            height: 5px;
+            background: #8b5cf6;
+            box-shadow: 0 0 10px #8b5cf6, 0 0 20px rgba(139, 92, 246, 0.7);
+        }
+        
+        /* 유성 효과 */
+        .shooting-star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #ffffff 0%, #8b5cf6 70%, transparent 100%);
+            border-radius: 50%;
+            z-index: 20;
+            box-shadow: 0 0 10px #ffffff, 0 0 20px #8b5cf6;
+        }
+        
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.8) 30%, rgba(139, 92, 246, 0.6) 70%, transparent 100%);
+            transform: translate(-50%, -50%) rotate(-45deg);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+        
+        @keyframes shootingStar1 {
+            0% {
+                transform: translateX(-200px) translateY(-200px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(calc(100vw + 200px)) translateY(calc(100vh + 200px));
+                opacity: 0;
+            }
+        }
+        
+        @keyframes shootingStar2 {
+            0% {
+                transform: translateX(calc(100vw + 200px)) translateY(-200px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(-200px) translateY(calc(100vh + 200px));
+                opacity: 0;
+            }
+        }
+        
+        @keyframes shootingStar3 {
+            0% {
+                transform: translateX(-200px) translateY(50vh);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(calc(100vw + 200px)) translateY(50vh);
+                opacity: 0;
+            }
+        }
+        
+        /* 네비게이션 스타일 */
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 35, 0.8);
+        }
+        
+        /* 글래스모피즘 효과 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* 하트 애니메이션 피드백 */
+        .heart-feedback {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.6s ease;
+            background: transparent;
+        }
+        
+        .heart-feedback::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, #8b5cf6, #a855f7, #c084fc);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: -1;
+            opacity: 0;
+        }
+        
+        .heart-feedback:hover::before {
+            width: 300%;
+            height: 300%;
+            opacity: 0.9;
+        }
+        
+        .heart-feedback:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+            color: #ffffff;
+        }
+        
+        .heart-animation {
+            position: absolute;
+            color: #ec4899;
+            font-size: 2.5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        @keyframes heartPop {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.5) rotate(10deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.8) rotate(20deg) translateY(-60px);
+            }
+        }
+        
+        @keyframes heartFloat1 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.2) rotate(-15deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.6) rotate(-30deg) translateY(-80px) translateX(-30px);
+            }
+        }
+        
+        @keyframes heartFloat2 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.3) rotate(25deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.7) rotate(45deg) translateY(-70px) translateX(40px);
+            }
+        }
+        
+        @keyframes heartFloat3 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.1) rotate(-10deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5) rotate(-20deg) translateY(-90px) translateX(10px);
+            }
+        }
+        
+        /* 호버 효과 */
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        /* 그라디언트 텍스트 */
+        .gradient-text {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* 브래드크럼 스타일 */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .breadcrumb-item {
+            color: #9ca3af;
+            transition: color 0.3s ease;
+        }
+        
+        .breadcrumb-item:hover {
+            color: #3b82f6;
+        }
+        
+        .breadcrumb-separator {
+            color: #6b7280;
+        }
+        
+        /* 페이지네이션 스타일 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 3rem;
+        }
+        
+        .pagination-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .pagination-btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+        
+        .pagination-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        
+        /* 스크롤 스냅 컨테이너 */
+        .scroll-container {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        
+        /* 카드 스택 스타일 (Grid → Stack 변경) */
+        .content-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 100px;
+            margin: 100px 0;
+            padding: 0 5%;
+        }
+        
+        .content-card {
+            width: 90%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 2rem;
+            padding: 4rem;
+            transition: all 0.3s ease;
+            scroll-snap-align: start;
+            margin-bottom: 100px;
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .content-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            border-color: #3b82f6;
+        }
+        
+        /* 카드 내부 레이아웃 */
+        .card-content {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            width: 100%;
+        }
+        
+        .card-content.reverse {
+            flex-direction: row-reverse;
+        }
+        
+        .card-text {
+            flex: 1;
+        }
+        
+        .card-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .mega-icon {
+            font-size: 8rem;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.3));
+        }
+        
+        /* 스크롤 애니메이션 */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 모바일 네비게이션 */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            height: 100vh;
+            background: rgba(10, 25, 47, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 9998;
+            transition: left 0.3s ease;
+            padding: 100px 30px 30px;
+            overflow-y: auto;
+        }
+        
+        .mobile-menu.active {
+            left: 0;
+        }
+        
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 9997;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .mobile-menu-item {
+            display: block;
+            padding: 20px 0;
+            color: #FFFFFF;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-item:hover {
+            color: #8b5cf6;
+            padding-left: 10px;
+        }
+        
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+        
+        .hamburger:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .hamburger span {
+            width: 28px;
+            height: 3px;
+            background: #FFFFFF;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-6px, 6px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-6px, -6px);
+        }
+        
+        /* 모바일 최적화 - 작은 화면 (480px 이하) */
+        @media (max-width: 480px) {
+            /* 네비게이션 */
+            .hamburger {
+                display: flex;
+            }
+            
+            .desktop-nav {
+                display: none;
+            }
+            
+            /* 컨텐츠 카드 */
+            .content-card {
+                width: 95%;
+                padding: 1.5rem;
+                min-height: auto;
+                margin-bottom: 40px;
+            }
+            
+            .card-content,
+            .card-content.reverse {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            
+            .mega-icon {
+                font-size: 3.5rem;
+                margin-bottom: 1rem;
+            }
+            
+            .content-stack {
+                gap: 30px;
+                margin: 30px 0;
+                padding: 0 2%;
+            }
+            
+            .card-text h3 {
+                font-size: 1.8rem;
+                margin-bottom: 1rem;
+            }
+            
+            .card-text p {
+                font-size: 0.95rem;
+                margin-bottom: 1.5rem;
+                line-height: 1.5;
+            }
+            
+            .space-y-4 > div {
+                font-size: 0.85rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            /* 별 효과 모바일 최적화 */
+            .stars {
+                z-index: 5;
+            }
+            
+            .star {
+                z-index: 5 !important;
+            }
+            
+            .star.small {
+                width: 2px;
+                height: 2px;
+            }
+            
+            .star.medium {
+                width: 2.5px;
+                height: 2.5px;
+            }
+            
+            .star.large {
+                width: 3px;
+                height: 3px;
+            }
+            
+            /* 히어로 섹션 */
+            .hero-title {
+                font-size: 1.8rem !important;
+                line-height: 1.2;
+                margin-bottom: 1rem !important;
+                padding: 0 1rem;
+            }
+            
+            .hero-description {
+                font-size: 0.85rem !important;
+                margin-bottom: 1.5rem !important;
+                padding: 0 1rem;
+                line-height: 1.4;
+            }
+            
+            /* 프로필 섹션 모바일 최적화 */
+            .profile-section {
+                padding: 30px 0;
+                min-height: auto;
+            }
+            
+            .profile-container {
+                flex-direction: column;
+                gap: 20px;
+                padding: 0 15px;
+            }
+            
+            .profile-image {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .profile-content {
+                padding: 15px;
+                text-align: center;
+            }
+            
+            .profile-content h2 {
+                font-size: 1.4rem;
+                margin-bottom: 1rem;
+            }
+            
+            .profile-content p {
+                font-size: 0.85rem;
+                margin-bottom: 1rem;
+                line-height: 1.5;
+            }
+            
+            .profile-highlight {
+                padding: 12px;
+                margin: 12px 0;
+            }
+            
+            .profile-highlight p {
+                font-size: 0.8rem;
+            }
+            
+            
+            /* 버튼 */
+            .mobile-btn {
+                width: 100%;
+                padding: 16px 20px;
+                margin-bottom: 12px;
+                font-size: 16px;
+                border-radius: 12px;
+                min-height: 48px;
+            }
+            
+            /* 페이지네이션 */
+            .pagination {
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 2rem;
+            }
+            
+            .pagination-btn {
+                min-width: 44px;
+                min-height: 44px;
+                font-size: 14px;
+            }
+            
+            /* 브래드크럼 */
+            .breadcrumb {
+                font-size: 14px;
+                margin-bottom: 1rem;
+            }
+            
+            /* 섹션 패딩 조정 */
+            section {
+                padding: 2rem 0;
+            }
+        }
+        
+        /* 모바일 최적화 - 중간 화면 (768px 이하) */
+        @media (max-width: 768px) {
+            /* 네비게이션 */
+            .hamburger {
+                display: flex;
+            }
+            
+            .desktop-nav {
+                display: none;
+            }
+            
+            /* 컨텐츠 카드 */
+            .content-card {
+                width: 90%;
+                padding: 2rem;
+                min-height: auto;
+                margin-bottom: 60px;
+            }
+            
+            .card-content,
+            .card-content.reverse {
+                flex-direction: column;
+                text-align: center;
+                gap: 2rem;
+            }
+            
+            .mega-icon {
+                font-size: 4.5rem;
+            }
+            
+            .content-stack {
+                gap: 40px;
+                margin: 40px 0;
+                padding: 0 3%;
+            }
+            
+            .card-text h3 {
+                font-size: 2.2rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .card-text p {
+                font-size: 1.1rem;
+                margin-bottom: 2rem;
+            }
+            
+            /* 히어로 섹션 */
+            .hero-title {
+                font-size: 3rem !important;
+                margin-bottom: 1.5rem !important;
+            }
+            
+            .hero-description {
+                font-size: 1.2rem !important;
+                margin-bottom: 2rem !important;
+            }
+        }
+        
+        /* 데스크톱에서 모바일 메뉴 숨기기 */
+        @media (min-width: 769px) {
+            .hamburger {
+                display: none;
+            }
+            
+            .mobile-menu,
+            .mobile-menu-overlay {
+                display: none;
+            }
+        }
+        
+        /* 프로필 사진 섹션 */
+        .profile-section {
+            padding: 80px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+        }
+        
+        .profile-container {
+            display: flex;
+            align-items: center;
+            gap: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        .profile-image-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .profile-image {
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 4px solid rgba(139, 92, 246, 0.2);
+            cursor: pointer;
+        }
+        
+        .profile-image:hover {
+            filter: grayscale(0%);
+            transform: scale(1.08);
+            box-shadow: 0 30px 60px rgba(139, 92, 246, 0.5);
+            border-color: #8b5cf6;
+        }
+        
+        .profile-content {
+            flex: 1;
+            padding: 40px;
+        }
+        
+        .profile-content h2 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .profile-content p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #E0E0E0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-highlight {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 4px solid #8b5cf6;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        .profile-highlight p {
+            margin: 0;
+            font-style: italic;
+            color: #c084fc;
+            font-size: 1.2rem;
+        }
+        
+        /* 모바일 반응형 - 프로필 섹션 */
+        @media (max-width: 768px) {
+            .profile-container {
+                flex-direction: column;
+                gap: 40px;
+                padding: 0 20px;
+            }
+            
+            .profile-image {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .profile-content {
+                padding: 20px;
+                text-align: center;
+            }
+            
+            .profile-content h2 {
+                font-size: 2.5rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .profile-content p {
+                font-size: 1.1rem;
+            }
+            
+            .profile-section {
+                padding: 60px 0;
+                min-height: auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .profile-image {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .profile-content h2 {
+                font-size: 2rem;
+            }
+            
+            .profile-content p {
+                font-size: 1rem;
+            }
+            
+            .profile-section {
+                padding: 40px 0;
+            }
+        }
+        
+        /* 터치 최적화 */
+        @media (hover: none) and (pointer: coarse) {
+            .heart-feedback:hover::before {
+                width: 0;
+                height: 0;
+                opacity: 0;
+            }
+            
+            .heart-feedback:active::before {
+                width: 300%;
+                height: 300%;
+                opacity: 0.9;
+            }
+            
+            .profile-image:hover {
+                filter: grayscale(100%);
+                transform: none;
+            }
+            
+            .profile-image:active {
+                filter: grayscale(0%);
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+ <body class="text-white overflow-x-hidden scroll-container">
+    <!-- 로딩 스크린 -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">두구두구두구</div>
+            <div class="loading-spinner"></div>
+            <p class="text-gray-300">로딩중...</p>
+        </div>
+    </div>
+    
+    <!-- 우주 배경 -->
+    <div class="space-background"></div>
+    <div class="stars" id="stars"></div>
+    
+
+    <!-- 네비게이션 -->
+    <nav class="nav-blur fixed top-0 w-full z-50 py-4">
+        <div class="container mx-auto px-6 flex items-center justify-center">
+            <div class="text-2xl font-bold gradient-text">나를 소개합니다</div>
+        </div>
+    </nav>
+
+     <!-- 메인 히어로 섹션 -->
+     <section class="pt-32 pb-20 relative">
+         <div class="container mx-auto px-6 text-center">
+             <h1 class="hero-title text-3xl md:text-5xl font-bold mb-8 gradient-text">
+                 안녕하세요!<br>98년생 제주토박이 강필성입니다!
+             </h1>
+             <p class="hero-description text-xl md:text-2xl mb-12 text-gray-300 max-w-4xl mx-auto">
+                98년생 제주토박이 강필성입니다!<br>
+                현재 바이브 코딩 배워서 창업 하려고 개발 미친듯이 배우고 있습니다!<br>
+                사이트는 자체 아이디어로 만들어 보았습니다!
+             </p>
+             
+             <!-- 프로필 사진 -->
+             <div class="profile-section">
+                 <div class="profile-container">
+                     <div class="profile-image-wrapper">
+                         <img src="profile.jpg" alt="강필성 프로필 사진" class="profile-image heart-feedback">
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </section>
+
+     <!-- 저에 대해서 섹션 - Stack 구조로 변경 -->
+     <section id="저에 대해서..." class="py-20 relative scroll-container">
+         <div class="container mx-auto">
+             <div class="text-center mb-20">
+                 <h2 class="text-4xl md:text-6xl font-bold mb-8 gradient-text">저에 대해서..</h2>
+                 <p class="text-2xl text-gray-300 max-w-4xl mx-auto">
+                     제 학과는 역사학과이구요!<br>취미는 게임을 좋아합니다!<br>현재 저녁 먹고 있습니다!
+                 </p>
+             </div>
+             
+             <div class="content-stack">
+                 <!-- 자율 AI 에이전트 카드 -->
+                 <div class="content-card hover-glow heart-feedback fade-in-up">
+                     <div class="card-content">
+                         <div class="card-text">
+                             <h3 class="text-4xl font-bold mb-6 gradient-text">저의 약력</h3>
+                             <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                                제 약력을 간단히 소개할게요!
+                             </p>
+                             <div class="space-y-4 mb-8">
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     98년 7월 14일 제주도에서 태어남
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     7살 때 안보고 암기로 세계지도 그림
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     학창시절 역사 공부 덕후
+                                 </div>
+                             </div>
+                             <button class="bg-blue-600 hover:bg-blue-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                 더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
+                             </button>
+                         </div>
+                         <div class="card-visual">
+                             <i class="fas fa-robot mega-icon"></i>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- 지능형 자동화 카드 -->
+                 <div class="content-card hover-glow heart-feedback fade-in-up">
+                     <div class="card-content reverse">
+                         <div class="card-text">
+                             <h3 class="text-4xl font-bold mb-6 gradient-text">그래서 저는? 누구인가요?</h3>
+                             <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                                 만들다보니 이거 개꿀잼인데요?
+                             </p>
+                             <div class="space-y-4 mb-8">
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     역사학과 졸업, 역사덕후
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     국제정세 관심많음
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     역사쪽 쭉 보다가 돈버는 길로 전향한 케이스
+                                 </div>
+                             </div>
+                             <button class="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                 더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
+                             </button>
+                         </div>
+                         <div class="card-visual">
+                             <i class="fas fa-brain mega-icon"></i>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- 예측 분석 카드 -->
+                 <div class="content-card hover-glow heart-feedback fade-in-up">
+                     <div class="card-content">
+                         <div class="card-text">
+                             <h3 class="text-4xl font-bold mb-6 gradient-text">해왔던 것들</h3>
+                             <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                              진짜 되돌아보면 사학과 치고 많은 거 했다.
+                             </p>
+                             <div class="space-y-4 mb-8">
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     해외구매대행으로 월 500까지 찍어봤다. 근데 CS(고객응대)힘들어서 때려침
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                    프리랜서 준비 한답시고 여러개 공부해봄. 돈은 못범.
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     제주 더큰내일센터 10기 수료. 
+                                 </div>
+                             </div>
+                             <button class="bg-cyan-600 hover:bg-cyan-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                 더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
+                             </button>
+                         </div>
+                         <div class="card-visual">
+                             <i class="fas fa-chart-line mega-icon"></i>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </section>
+
+     <!-- 제품 섹션 - Stack 구조로 변경 -->
+     <section id="products" class="py-20 relative scroll-container">
+         <div class="container mx-auto">
+             <div class="text-center mb-20">
+                 <h2 class="text-4xl md:text-6xl font-bold mb-8 gradient-text">2026년 신년 계획</h2>
+                 <p class="text-2xl text-gray-300 max-w-4xl mx-auto">
+                    제가 생각하는 미래는요....... 뭐 모르겠다.
+                 </p>
+             </div>
+             
+             <div class="content-stack">
+                 <!-- Sales Cloud 카드 -->
+                 <div class="content-card hover-glow heart-feedback fade-in-up">
+                     <div class="card-content reverse">
+                         <div class="card-text">
+                             <h3 class="text-4xl font-bold mb-6 gradient-text">추진중인 자체 프로젝트</h3>
+                             <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                                 기획 1 : MCP 포괄문서정리 공인중개사, 학원 등 상대로 영업 예정
+                             </p>
+                             <div class="space-y-4 mb-8">
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     이 프로젝트를 추진하려고 클로드 코드 강의 듣다가 옴
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     당근마켓부터 크몽, 그다음 와디즈까지 영업할 생각
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     향후 서비스할 아이디어가 생기고 그게 안정화가 다 될 때까지 할 예정
+                                 </div>
+                             </div>
+                             <button class="bg-blue-600 hover:bg-blue-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                 자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
+                             </button>
+                         </div>
+                         <div class="card-visual">
+                             <i class="fas fa-handshake mega-icon"></i>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- Service Cloud 카드 -->
+                 <div class="content-card hover-glow heart-feedback fade-in-up">
+                     <div class="card-content">
+                         <div class="card-text">
+                             <h3 class="text-4xl font-bold mb-6 gradient-text">드론 자격증</h3>
+                             <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                                드론이 미래다.(주말 짬낼 예정)
+                             </p>
+                             <div class="space-y-4 mb-8">
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     초경량 비행장치 조종자 1급 딸 예정
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     드론 강사 자격증 취득
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                    드론 운용 기관에 취업 예정
+                                 </div>
+                             </div>
+                             <button class="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                 자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
+                             </button>
+                         </div>
+                         <div class="card-visual">
+                             <i class="fas fa-headset mega-icon"></i>
+                         </div>
+                     </div>
+                 </div>
+
+                 <!-- Marketing Cloud 카드 -->
+                 <div class="content-card hover-glow heart-feedback fade-in-up">
+                     <div class="card-content reverse">
+                         <div class="card-text">
+                             <h3 class="text-4xl font-bold mb-6 gradient-text">운동</h3>
+                             <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                                식스팩 만들 거예욥! 
+                             </p>
+                             <div class="space-y-4 mb-8">
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     2Km 매일 달리기
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     턱걸이 매일 50회씩
+                                 </div>
+                                 <div class="flex items-center text-lg text-gray-300">
+                                     <i class="fas fa-check text-green-400 mr-4"></i>
+                                     스쿼트 매일 50회씩
+                                 </div>
+                             </div>
+                             <button class="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                 자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
+                             </button>
+                         </div>
+                         <div class="card-visual">
+                             <i class="fas fa-bullhorn mega-icon"></i>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+         </div>
+     </section>
+
+    <!-- 페이지네이션 -->
+    <div class="pagination">
+        <button class="pagination-btn heart-feedback" disabled>
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="pagination-btn active heart-feedback">1</button>
+        <button class="pagination-btn heart-feedback">2</button>
+        <button class="pagination-btn heart-feedback">3</button>
+        <button class="pagination-btn heart-feedback">4</button>
+        <button class="pagination-btn heart-feedback">5</button>
+        <span class="text-gray-400">...</span>
+        <button class="pagination-btn heart-feedback">10</button>
+        <button class="pagination-btn heart-feedback">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- CTA 섹션 -->
+    <section class="py-20 relative">
+        <div class="container mx-auto px-6 text-center">
+            <div class="glass-card p-12 rounded-2xl max-w-4xl mx-auto">
+                <h2 class="text-4xl font-bold mb-6 gradient-text">지금 대화를 시작하세요</h2>
+                <p class="text-xl text-gray-300 mb-8">
+                    저에 대해서 궁금한 점이 있으신가요? 그럼 지금 바로 대화를 시작하세요!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="bg-blue-600 hover:bg-blue-700 px-10 py-4 rounded-lg text-xl font-semibold transition-colors hover-glow heart-feedback">
+                        무료 체험 시작하기
+                    </button>
+                    <button class="glass-card px-10 py-4 rounded-lg text-xl font-semibold hover-glow heart-feedback">
+                        영업팀과 상담
+                    </button>
+                    <button class="glass-card px-10 py-4 rounded-lg text-xl font-semibold hover-glow heart-feedback">
+                        데모 요청
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="py-16 border-t border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col items-center justify-center text-center">
+                <div class="mb-8">
+                    <div class="text-2xl font-bold gradient-text mb-4">나에 대하여</div>
+                    <p class="text-gray-400 mb-6">
+                        소개글 어떠셨나요? 
+                    </p>
+                    <div class="flex justify-center space-x-6">
+                        <button class="text-gray-400 hover:text-white heart-feedback transition-colors">
+                            <i class="fab fa-twitter text-2xl"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white heart-feedback transition-colors">
+                            <i class="fab fa-linkedin text-2xl"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white heart-feedback transition-colors">
+                            <i class="fab fa-youtube text-2xl"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white heart-feedback transition-colors">
+                            <i class="fab fa-facebook text-2xl"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-white heart-feedback transition-colors">
+                            <i class="fab fa-instagram text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-6 text-gray-400">
+                    <p>&copy; 2026 강필성. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 로딩 스크린 제거
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }, 2000); // 2초 후 로딩 화면 제거
+        });
+        
+         // 하트 애니메이션 피드백 (여러 개 하트)
+         document.addEventListener('click', function(e) {
+             if (e.target.closest('.heart-feedback')) {
+                 const element = e.target.closest('.heart-feedback');
+                 const rect = element.getBoundingClientRect();
+                 
+                 // 여러 개의 하트 생성 (3-5개 랜덤)
+                 const heartCount = Math.floor(Math.random() * 3) + 3;
+                 
+                 for (let i = 0; i < heartCount; i++) {
+                     const heart = document.createElement('i');
+                     heart.className = 'fas fa-heart heart-animation';
+                     
+                     // 랜덤 위치 설정
+                     const randomX = Math.random() * rect.width;
+                     const randomY = Math.random() * rect.height;
+                     
+                     heart.style.left = randomX + 'px';
+                     heart.style.top = randomY + 'px';
+                     
+                     // 랜덤 애니메이션 선택
+                     const animations = ['heartPop', 'heartFloat1', 'heartFloat2', 'heartFloat3'];
+                     const randomAnimation = animations[Math.floor(Math.random() * animations.length)];
+                     heart.style.animation = `${randomAnimation} 1.2s ease-out`;
+                     
+                     // 랜덤 딜레이
+                     heart.style.animationDelay = (i * 0.1) + 's';
+                     
+                     element.style.position = 'relative';
+                     element.appendChild(heart);
+                     
+                     // 애니메이션 완료 후 제거
+                     setTimeout(() => {
+                         if (heart.parentNode) {
+                             heart.remove();
+                         }
+                     }, 1200 + (i * 100));
+                 }
+             }
+         });
+        
+        // 별 생성 및 인터랙티브 모션 (모바일 최적화)
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            if (!starsContainer) {
+                console.error('Stars container not found!');
+                return;
+            }
+            
+            // 모바일 기기 감지
+            const isMobile = window.innerWidth <= 768;
+            const starCount = isMobile ? 150 : 300; // 모바일에서는 별 개수 줄임
+            
+            // 기존 별들 제거
+            starsContainer.innerHTML = '';
+            
+            console.log('Creating', starCount, 'stars for', isMobile ? 'mobile' : 'desktop');
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                const starTypes = ['small', 'medium', 'large'];
+                const weights = isMobile ? [0.8, 0.15, 0.05] : [0.7, 0.2, 0.1]; // 모바일에서는 작은 별 위주
+                const starType = starTypes[getWeightedRandom(weights)];
+                
+                // 별 그룹 랜덤 배정
+                const starGroup = Math.floor(Math.random() * 3) + 1;
+                star.className = `star ${starType} star-group-${starGroup}`;
+                
+                // 랜덤 위치
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.position = 'absolute';
+                
+                // 랜덤 애니메이션 딜레이
+                star.style.animationDelay = `${Math.random() * 3}s, ${Math.random() * 8}s`;
+                
+                // 별이 확실히 보이도록 강제 스타일
+                star.style.display = 'block';
+                star.style.visibility = 'visible';
+                
+                starsContainer.appendChild(star);
+            }
+            
+            console.log('Stars created:', starsContainer.children.length);
+            
+            // 유성 생성 (모바일에서는 덜 자주)
+            setTimeout(() => {
+                createShootingStars(isMobile);
+            }, 1000);
+        }
+        
+        // 가중치 기반 랜덤 선택
+        function getWeightedRandom(weights) {
+            const random = Math.random();
+            let sum = 0;
+            for (let i = 0; i < weights.length; i++) {
+                sum += weights[i];
+                if (random < sum) return i;
+            }
+            return weights.length - 1;
+        }
+        
+        // 유성 효과 생성 (모바일 최적화)
+        function createShootingStars(isMobile = false) {
+            const starsContainer = document.getElementById('stars');
+            if (!starsContainer) return;
+            
+            console.log('Starting shooting stars for', isMobile ? 'mobile' : 'desktop');
+            
+            const interval = isMobile ? 3000 : 1500; // 모바일에서는 덜 자주
+            const probability = isMobile ? 0.3 : 0.6; // 모바일에서는 낮은 확률
+            
+            setInterval(() => {
+                if (Math.random() < probability) {
+                    const shootingStar = document.createElement('div');
+                    shootingStar.className = 'shooting-star';
+                    
+                    // 3가지 다른 궤적의 유성
+                    const animations = ['shootingStar1', 'shootingStar2', 'shootingStar3'];
+                    const randomAnimation = animations[Math.floor(Math.random() * 3)];
+                    const duration = isMobile ? 3 + Math.random() * 2 : 2 + Math.random() * 2;
+                    
+                    shootingStar.style.animation = `${randomAnimation} ${duration}s linear`;
+                    shootingStar.style.position = 'absolute';
+                    shootingStar.style.display = 'block';
+                    shootingStar.style.visibility = 'visible';
+                    
+                    // 랜덤 시작 위치 (애니메이션에 따라)
+                    if (randomAnimation === 'shootingStar1') {
+                        shootingStar.style.left = '-200px';
+                        shootingStar.style.top = '-200px';
+                    } else if (randomAnimation === 'shootingStar2') {
+                        shootingStar.style.left = 'calc(100% + 200px)';
+                        shootingStar.style.top = '-200px';
+                    } else {
+                        shootingStar.style.left = '-200px';
+                        shootingStar.style.top = '50%';
+                    }
+                    
+                    starsContainer.appendChild(shootingStar);
+                    
+                    // 애니메이션 완료 후 제거
+                    setTimeout(() => {
+                        if (shootingStar.parentNode) {
+                            shootingStar.remove();
+                        }
+                    }, duration * 1000);
+                }
+            }, interval);
+        }
+        
+        
+         // Intersection Observer로 fade-in-up 애니메이션 구현
+         const observerOptions = {
+             threshold: 0.3,
+             rootMargin: '0px 0px -100px 0px'
+         };
+         
+         const observer = new IntersectionObserver((entries) => {
+             entries.forEach(entry => {
+                 if (entry.isIntersecting) {
+                     entry.target.classList.add('visible');
+                 }
+             });
+         }, observerOptions);
+         
+         // 모든 fade-in-up 요소 관찰
+         document.querySelectorAll('.fade-in-up').forEach(el => {
+             observer.observe(el);
+         });
+         
+         // 모바일 최적화된 패럴랙스 효과
+         let currentMouseX = 0;
+         let currentMouseY = 0;
+         let isScrolling = false;
+         
+         // 스크롤 쓰로틀링
+         function throttle(func, limit) {
+             let inThrottle;
+             return function() {
+                 const args = arguments;
+                 const context = this;
+                 if (!inThrottle) {
+                     func.apply(context, args);
+                     inThrottle = true;
+                     setTimeout(() => inThrottle = false, limit);
+                 }
+             }
+         }
+         
+         // 모바일 감지
+         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+         
+         window.addEventListener('scroll', throttle(() => {
+             if (isMobile) return; // 모바일에서는 패럴랙스 비활성화
+             
+             const scrolled = window.pageYOffset;
+             const stars = document.querySelectorAll('.star');
+             
+             stars.forEach((star, index) => {
+                 if (index % 3 !== 0) return; // 성능을 위해 3개 중 1개만 처리
+                 
+                 const speed = (index % 5 + 1) * 0.02;
+                 const scrollY = scrolled * speed;
+                 
+                 // 기본 변환만 적용 (성능 최적화)
+                 star.style.transform = `translateY(${scrollY}px)`;
+             });
+         }, 16)); // 60fps 제한
+         
+         // 마우스 위치 저장 (데스크톱만)
+         if (!isMobile) {
+             document.addEventListener('mousemove', throttle((e) => {
+                 currentMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                 currentMouseY = (e.clientY / window.innerHeight) * 2 - 1;
+                 
+                 // 마우스 효과 (일부 별만)
+                 const stars = document.querySelectorAll('.star');
+                 stars.forEach((star, index) => {
+                     if (index % 5 !== 0) return; // 성능을 위해 5개 중 1개만
+                     
+                     const speed = (index % 3 + 1) * 0.2;
+                     const x = currentMouseX * speed * 10;
+                     const y = currentMouseY * speed * 10;
+                     
+                     star.style.transform += ` translate(${x}px, ${y}px)`;
+                 });
+             }, 16));
+         }
+        
+        // 페이지네이션 기능
+        document.querySelectorAll('.pagination-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!this.disabled && !this.classList.contains('active')) {
+                    document.querySelector('.pagination-btn.active').classList.remove('active');
+                    this.classList.add('active');
+                }
+            });
+        });
+        
+        
+         // 모바일 메뉴 기능
+         const hamburgerBtn = document.getElementById('hamburgerBtn');
+         const mobileMenu = document.getElementById('mobileMenu');
+         const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+         
+         function toggleMobileMenu() {
+             hamburgerBtn.classList.toggle('active');
+             mobileMenu.classList.toggle('active');
+             mobileMenuOverlay.classList.toggle('active');
+             
+             // 스크롤 방지/허용
+             if (mobileMenu.classList.contains('active')) {
+                 document.body.style.overflow = 'hidden';
+             } else {
+                 document.body.style.overflow = 'auto';
+             }
+         }
+         
+         hamburgerBtn.addEventListener('click', toggleMobileMenu);
+         mobileMenuOverlay.addEventListener('click', toggleMobileMenu);
+         
+         // 모바일 메뉴 링크 클릭 시 메뉴 닫기
+         document.querySelectorAll('.mobile-menu-item').forEach(item => {
+             item.addEventListener('click', () => {
+                 setTimeout(toggleMobileMenu, 300);
+             });
+         });
+         
+         // 화면 크기 변경 시 모바일 메뉴 상태 리셋
+         window.addEventListener('resize', () => {
+             if (window.innerWidth > 768) {
+                 hamburgerBtn.classList.remove('active');
+                 mobileMenu.classList.remove('active');
+                 mobileMenuOverlay.classList.remove('active');
+                 document.body.style.overflow = 'auto';
+             }
+         });
+         
+         // 터치 스크롤 개선
+         let touchStartY = 0;
+         document.addEventListener('touchstart', (e) => {
+             touchStartY = e.touches[0].clientY;
+         });
+         
+         document.addEventListener('touchmove', (e) => {
+             if (mobileMenu.classList.contains('active')) {
+                 const touchY = e.touches[0].clientY;
+                 const touchDelta = touchY - touchStartY;
+                 
+                 // 메뉴가 열려있을 때 배경 스크롤 방지
+                 if (e.target.closest('.mobile-menu') === null) {
+                     e.preventDefault();
+                 }
+             }
+         }, { passive: false });
+         
+         // 페이지 로드 시 별 생성 (즉시 실행)
+         document.addEventListener('DOMContentLoaded', function() {
+             console.log('DOM loaded, creating stars...');
+             createStars();
+         });
+         
+         // 로딩 완료 후에도 별 생성 확인
+         window.addEventListener('load', function() {
+             setTimeout(() => {
+                 console.log('Window loaded, checking stars...');
+                 const starsContainer = document.getElementById('stars');
+                 if (starsContainer && starsContainer.children.length === 0) {
+                     console.log('No stars found, recreating...');
+                     createStars();
+                 }
+             }, 100);
+         });
+        
+        // 부드러운 스크롤
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 브래드크럼 업데이트
+        function updateBreadcrumb(section) {
+            const breadcrumb = document.querySelector('.breadcrumb');
+            const sectionNames = {
+                'agentforce': 'Agentforce',
+                'products': '제품',
+                'solutions': '솔루션',
+                'customers': '고객사례',
+                'resources': '리소스'
+            };
+            
+            if (sectionNames[section]) {
+                breadcrumb.innerHTML = `
+                    <a href="#home" class="breadcrumb-item heart-feedback">홈</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item text-white">${sectionNames[section]}</span>
+                `;
+            }
+        }
+        
+        // 스크롤 시 브래드크럼 업데이트
+        window.addEventListener('scroll', () => {
+            const sections = ['agentforce', 'products', 'solutions', 'customers', 'resources'];
+            const scrollPos = window.scrollY + 200;
+            
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element && scrollPos >= element.offsetTop && scrollPos < element.offsetTop + element.offsetHeight) {
+                    updateBreadcrumb(section);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
