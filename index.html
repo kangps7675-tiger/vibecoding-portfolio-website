@@ -677,6 +677,53 @@
             transition: color 0.6s ease;
         }
         
+        /* 모바일 자동 호버 효과 */
+        .mobile-active::before {
+            opacity: 1;
+        }
+        
+        .mobile-active {
+            transform: scale(1.02);
+        }
+        
+        .mobile-active .gradient-text {
+            background: linear-gradient(45deg, #ffffff, #ec4899, #8b5cf6, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 2s ease-in-out infinite;
+        }
+        
+        .mobile-active .text-gray-300 {
+            color: #f3f4f6;
+            transition: color 0.6s ease;
+        }
+        
+        .mobile-hover {
+            opacity: 1 !important;
+            transform: translateY(-10px) !important;
+            background: rgba(139, 92, 246, 0.15) !important;
+            backdrop-filter: blur(20px) !important;
+            border: 2px solid rgba(139, 92, 246, 0.5) !important;
+            box-shadow: 0 30px 60px rgba(139, 92, 246, 0.3) !important;
+        }
+        
+        .mobile-hover .card-text h3 {
+            background: linear-gradient(45deg, #ffffff, #c084fc, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .mobile-hover .card-text p {
+            color: #e5e7eb;
+        }
+        
+        .mobile-hover .mega-icon {
+            filter: grayscale(0%);
+            transform: scale(1.1) rotate(5deg);
+        }
+        
         /* 카드 내부 레이아웃 */
         .card-content {
             display: flex;
@@ -887,7 +934,7 @@
             
             /* 히어로 섹션 */
             .hero-title {
-                font-size: 1.8rem !important;
+                font-size: 0.9rem !important;
                 line-height: 1.2;
                 margin-bottom: 1rem !important;
                 padding: 0 1rem;
@@ -1026,7 +1073,7 @@
             
             /* 히어로 섹션 */
             .hero-title {
-                font-size: 3rem !important;
+                font-size: 1.5rem !important;
                 margin-bottom: 1.5rem !important;
             }
             
@@ -1880,6 +1927,45 @@
          document.querySelectorAll('.fade-in-up').forEach(el => {
              observer.observe(el);
          });
+         
+         // 모바일에서 스크롤 시 섹션 자동 호버 효과
+         const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+         
+         if (isMobileDevice) {
+             const sectionObserver = new IntersectionObserver((entries) => {
+                 entries.forEach(entry => {
+                     const section = entry.target;
+                     const contentCards = section.querySelectorAll('.content-card');
+                     
+                     if (entry.isIntersecting) {
+                         console.log('📱 Mobile section in view - applying hover effects');
+                         
+                         // 섹션에 호버 효과 적용
+                         section.classList.add('mobile-active');
+                         
+                         // 카드들에 호버 효과 적용
+                         contentCards.forEach(card => {
+                             card.classList.add('mobile-hover');
+                         });
+                     } else {
+                         // 섹션이 벗어나면 효과 제거
+                         section.classList.remove('mobile-active');
+                         
+                         contentCards.forEach(card => {
+                             card.classList.remove('mobile-hover');
+                         });
+                     }
+                 });
+             }, {
+                 threshold: 0.5, // 50% 보일 때 효과 적용
+                 rootMargin: '-50px 0px -50px 0px'
+             });
+             
+             // 모든 섹션 관찰
+             document.querySelectorAll('section').forEach(section => {
+                 sectionObserver.observe(section);
+             });
+         }
          
          // 모바일 최적화된 패럴랙스 효과
          let currentMouseX = 0;
