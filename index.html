@@ -19,7 +19,82 @@
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            transition: opacity 0.5s ease-out;
+            transition: all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        /* 안개 걷히는 효과 */
+        .loading-screen.fog-clear {
+            opacity: 0;
+            transform: scale(1.1);
+            filter: blur(20px);
+        }
+        
+        /* 웹사이트 등장 효과 */
+        .main-content {
+            opacity: 0;
+            transform: scale(0.95) translateY(30px);
+            transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .main-content.revealed {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        
+        /* 두둥탁 효과 */
+        @keyframes tadaEffect {
+            0% {
+                transform: scale(0.95) translateY(30px);
+                opacity: 0;
+            }
+            10% {
+                transform: scale(1.05) translateY(-10px);
+                opacity: 0.7;
+            }
+            20% {
+                transform: scale(0.98) translateY(5px);
+                opacity: 0.9;
+            }
+            30% {
+                transform: scale(1.02) translateY(-2px);
+                opacity: 1;
+            }
+            40% {
+                transform: scale(0.99) translateY(1px);
+            }
+            50% {
+                transform: scale(1.01) translateY(-1px);
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .main-content.tada {
+            animation: tadaEffect 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        /* 로딩 스킵 버튼 */
+        .loading-skip-btn {
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            color: #e5e7eb;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .loading-skip-btn:hover {
+            background: rgba(139, 92, 246, 0.4);
+            border-color: #8b5cf6;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
         }
         
         .loading-content {
@@ -158,7 +233,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 10;
+            z-index: -1;
             pointer-events: none;
         }
         
@@ -167,7 +242,7 @@
             border-radius: 50%;
             animation: twinkle 3s infinite;
             transition: transform 0.2s ease-out;
-            z-index: 100 !important;
+            z-index: -1 !important;
             display: block !important;
             visibility: visible !important;
             pointer-events: none;
@@ -224,7 +299,7 @@
             height: 4px;
             background: radial-gradient(circle, #ffffff 0%, #8b5cf6 70%, transparent 100%);
             border-radius: 50%;
-            z-index: 20;
+            z-index: -1;
             box-shadow: 0 0 10px #ffffff, 0 0 20px #8b5cf6;
         }
         
@@ -409,6 +484,93 @@
             }
         }
         
+        /* CTA 버튼 특별 하트 애니메이션 */
+        .cta-heart {
+            position: fixed !important;
+            color: #ec4899 !important;
+            font-size: 4rem !important;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999 !important;
+            display: block !important;
+            visibility: visible !important;
+        }
+        
+        @keyframes ctaHeartBurst1 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            15% {
+                opacity: 1;
+                transform: scale(1.8) rotate(15deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.3) rotate(45deg) translateY(-120px) translateX(-60px);
+            }
+        }
+        
+        @keyframes ctaHeartBurst2 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            15% {
+                opacity: 1;
+                transform: scale(2) rotate(-20deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.4) rotate(-60deg) translateY(-100px) translateX(80px);
+            }
+        }
+        
+        @keyframes ctaHeartBurst3 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            15% {
+                opacity: 1;
+                transform: scale(1.6) rotate(25deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.2) rotate(90deg) translateY(-140px) translateX(20px);
+            }
+        }
+        
+        @keyframes ctaHeartBurst4 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            15% {
+                opacity: 1;
+                transform: scale(1.9) rotate(-15deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.3) rotate(-45deg) translateY(-110px) translateX(-40px);
+            }
+        }
+        
+        @keyframes ctaHeartBurst5 {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            15% {
+                opacity: 1;
+                transform: scale(1.7) rotate(30deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.25) rotate(120deg) translateY(-130px) translateX(60px);
+            }
+        }
+        
         /* 호버 효과 */
         .hover-glow:hover {
             box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
@@ -482,7 +644,6 @@
         
         /* 스크롤 스냅 컨테이너 */
         .scroll-container {
-            scroll-snap-type: y mandatory;
             scroll-behavior: smooth;
         }
         
@@ -499,24 +660,109 @@
         .content-card {
             width: 90%;
             max-width: 1200px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 2rem;
             padding: 4rem;
-            transition: all 0.3s ease;
-            scroll-snap-align: start;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             margin-bottom: 100px;
-            min-height: 80vh;
-            display: flex;
+            min-height: auto;
+            display: flex !important;
             align-items: center;
             justify-content: center;
+            position: relative;
+            z-index: 10;
+            opacity: 0.3;
+            visibility: visible !important;
+            transform: translateY(20px);
         }
         
         .content-card:hover {
+            opacity: 1;
             transform: translateY(-10px);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
-            border-color: #3b82f6;
+            background: rgba(139, 92, 246, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(139, 92, 246, 0.5);
+            box-shadow: 0 30px 60px rgba(139, 92, 246, 0.3);
+        }
+        
+        /* 카드 내 텍스트 색상 변화 */
+        .content-card .card-text h3 {
+            transition: all 0.6s ease;
+        }
+        
+        .content-card:hover .card-text h3 {
+            background: linear-gradient(45deg, #ffffff, #c084fc, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .content-card .card-text p {
+            transition: all 0.6s ease;
+            color: #9ca3af;
+        }
+        
+        .content-card:hover .card-text p {
+            color: #e5e7eb;
+        }
+        
+        .content-card .mega-icon {
+            transition: all 0.8s ease;
+            filter: grayscale(70%);
+        }
+        
+        .content-card:hover .mega-icon {
+            filter: grayscale(0%);
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        /* 섹션 전체 호버 효과 */
+        section {
+            transition: all 0.6s ease;
+            position: relative;
+        }
+        
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        section:hover::before {
+            opacity: 1;
+        }
+        
+        section:hover {
+            transform: scale(1.02);
+        }
+        
+        /* 섹션 내 모든 요소들의 호버 시 색상 변화 */
+        section:hover .gradient-text {
+            background: linear-gradient(45deg, #ffffff, #ec4899, #8b5cf6, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 2s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        section:hover .text-gray-300 {
+            color: #f3f4f6;
+            transition: color 0.6s ease;
         }
         
         /* 카드 내부 레이아웃 */
@@ -705,11 +951,11 @@
             
             /* 별 효과 모바일 최적화 */
             .stars {
-                z-index: 5;
+                z-index: -1;
             }
             
             .star {
-                z-index: 5 !important;
+                z-index: -1 !important;
             }
             
             .star.small {
@@ -1137,19 +1383,25 @@
         }
     </style>
 </head>
- <body class="text-white overflow-x-hidden scroll-container">
-    <!-- 로딩 스크린 -->
-    <div id="loading-screen" class="loading-screen">
-        <div class="loading-content">
-            <div class="loading-logo">두구두구두구</div>
-            <div class="loading-spinner"></div>
-            <p class="text-gray-300">로딩중...</p>
-        </div>
-    </div>
+ <body class="text-white overflow-x-hidden">
+     <!-- 로딩 스크린 -->
+     <div id="loading-screen" class="loading-screen">
+         <div class="loading-content">
+             <div class="loading-logo">두구두구두구</div>
+             <div class="loading-spinner"></div>
+             <p class="text-gray-300">로딩중...</p>
+             <button class="loading-skip-btn heart-feedback" onclick="startFogClearEffect()">
+                 화면을 클릭하면 바로 시작할 수 있습니다
+             </button>
+         </div>
+     </div>
     
     <!-- 우주 배경 -->
     <div class="space-background"></div>
     <div class="stars" id="stars"></div>
+    
+    <!-- 메인 콘텐츠 래퍼 -->
+    <div class="main-content" id="mainContent">
     
 
     <!-- 네비게이션 -->
@@ -1204,7 +1456,7 @@
      </section>
 
      <!-- 저에 대해서 섹션 - Stack 구조로 변경 -->
-     <section id="저에 대해서..." class="py-20 relative scroll-container">
+     <section id="about" class="py-20 relative" style="position: relative; z-index: 2; background: transparent;">
          <div class="container mx-auto">
              <div class="text-center mb-20">
                  <h2 class="text-4xl md:text-6xl font-bold mb-8 gradient-text">저에 대해서..</h2>
@@ -1236,9 +1488,9 @@
                                      학창시절 역사 공부 덕후
                                  </div>
                              </div>
-                             <button class="bg-blue-600 hover:bg-blue-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
-                                 더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
-                             </button>
+                            <button class="bg-emerald-500 hover:bg-emerald-600 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                          </div>
                          <div class="card-visual">
                              <i class="fas fa-robot mega-icon"></i>
@@ -1268,9 +1520,9 @@
                                      역사쪽 쭉 보다가 돈버는 길로 전향한 케이스
                                  </div>
                              </div>
-                             <button class="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
-                                 더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
-                             </button>
+                            <button class="bg-orange-500 hover:bg-orange-600 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                          </div>
                          <div class="card-visual">
                              <i class="fas fa-brain mega-icon"></i>
@@ -1300,9 +1552,9 @@
                                      제주 더큰내일센터 10기 수료. 
                                  </div>
                              </div>
-                             <button class="bg-cyan-600 hover:bg-cyan-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
-                                 더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
-                             </button>
+                            <button class="bg-yellow-500 hover:bg-yellow-600 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                더 알아보기 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                          </div>
                          <div class="card-visual">
                              <i class="fas fa-chart-line mega-icon"></i>
@@ -1313,8 +1565,8 @@
          </div>
      </section>
 
-     <!-- 제품 섹션 - Stack 구조로 변경 -->
-     <section id="products" class="py-20 relative scroll-container">
+     <!-- 프로젝트 섹션 - Stack 구조로 변경 -->
+     <section id="project" class="py-20 relative" style="position: relative; z-index: 2; background: transparent;">
          <div class="container mx-auto">
              <div class="text-center mb-20">
                  <h2 class="text-4xl md:text-6xl font-bold mb-8 gradient-text">2026년 신년 계획</h2>
@@ -1346,9 +1598,9 @@
                                      향후 서비스할 아이디어가 생기고 그게 안정화가 다 될 때까지 할 예정
                                  </div>
                              </div>
-                             <button class="bg-blue-600 hover:bg-blue-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
-                                 자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
-                             </button>
+                            <button class="bg-teal-500 hover:bg-teal-600 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                          </div>
                          <div class="card-visual">
                              <i class="fas fa-handshake mega-icon"></i>
@@ -1378,9 +1630,9 @@
                                     드론 운용 기관에 취업 예정
                                  </div>
                              </div>
-                             <button class="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
-                                 자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
-                             </button>
+                            <button class="bg-pink-500 hover:bg-pink-600 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                          </div>
                          <div class="card-visual">
                              <i class="fas fa-headset mega-icon"></i>
@@ -1410,9 +1662,9 @@
                                      스쿼트 매일 50회씩
                                  </div>
                              </div>
-                             <button class="bg-purple-600 hover:bg-purple-700 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
-                                 자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
-                             </button>
+                            <button class="bg-indigo-500 hover:bg-indigo-600 px-8 py-4 rounded-lg text-lg font-semibold transition-colors hover-glow heart-feedback">
+                                자세히 보기 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
                          </div>
                          <div class="card-visual">
                              <i class="fas fa-bullhorn mega-icon"></i>
@@ -1440,8 +1692,8 @@
         </button>
     </div>
 
-    <!-- CTA 섹션 -->
-    <section class="py-20 relative">
+     <!-- CTA 섹션 -->
+     <section id="contact" class="py-20 relative" style="position: relative; z-index: 2; background: transparent;">
         <div class="container mx-auto px-6 text-center">
             <div class="glass-card p-12 rounded-2xl max-w-4xl mx-auto">
                 <h2 class="text-4xl font-bold mb-6 gradient-text">지금 대화를 시작하세요</h2>
@@ -1449,13 +1701,13 @@
                     저에 대해서 궁금한 점이 있으신가요? 그럼 지금 바로 대화를 시작하세요!
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <button class="bg-blue-600 hover:bg-blue-700 px-10 py-4 rounded-lg text-xl font-semibold transition-colors hover-glow heart-feedback">
+                    <button class="cta-special bg-blue-600 hover:bg-blue-700 px-10 py-4 rounded-lg text-xl font-semibold transition-colors hover-glow heart-feedback">
                         무료 체험 시작하기
                     </button>
-                    <button class="glass-card px-10 py-4 rounded-lg text-xl font-semibold hover-glow heart-feedback">
+                    <button class="cta-special glass-card px-10 py-4 rounded-lg text-xl font-semibold hover-glow heart-feedback">
                         영업팀과 상담
                     </button>
-                    <button class="glass-card px-10 py-4 rounded-lg text-xl font-semibold hover-glow heart-feedback">
+                    <button class="cta-special glass-card px-10 py-4 rounded-lg text-xl font-semibold hover-glow heart-feedback">
                         데모 요청
                     </button>
                 </div>
@@ -1496,57 +1748,146 @@
             </div>
         </div>
     </footer>
+    
+    </div> <!-- 메인 콘텐츠 래퍼 끝 -->
 
     <script>
-        // 로딩 스크린 제거
-        window.addEventListener('load', function() {
-            setTimeout(() => {
-                const loadingScreen = document.getElementById('loading-screen');
-                loadingScreen.style.opacity = '0';
-                setTimeout(() => {
-                    loadingScreen.style.display = 'none';
-                }, 500);
-            }, 2000); // 2초 후 로딩 화면 제거
-        });
-        
-         // 하트 애니메이션 피드백 (여러 개 하트)
-         document.addEventListener('click', function(e) {
-             if (e.target.closest('.heart-feedback')) {
-                 const element = e.target.closest('.heart-feedback');
-                 const rect = element.getBoundingClientRect();
+         // 안개 걷히는 효과와 웹사이트 두둥탁 등장
+         function startFogClearEffect() {
+             console.log('🌫️ Starting fog clear effect...');
+             
+             const loadingScreen = document.getElementById('loading-screen');
+             const mainContent = document.getElementById('mainContent');
+             
+             if (loadingScreen && mainContent) {
+                 // 1단계: 안개가 걷히는 효과
+                 loadingScreen.classList.add('fog-clear');
                  
-                 // 여러 개의 하트 생성 (3-5개 랜덤)
-                 const heartCount = Math.floor(Math.random() * 3) + 3;
-                 
-                 for (let i = 0; i < heartCount; i++) {
-                     const heart = document.createElement('i');
-                     heart.className = 'fas fa-heart heart-animation';
+                 // 2단계: 1.2초 후 로딩 화면 완전 제거
+                 setTimeout(() => {
+                     loadingScreen.style.display = 'none';
+                     console.log('🌫️ Fog cleared!');
                      
-                     // 랜덤 위치 설정
-                     const randomX = Math.random() * rect.width;
-                     const randomY = Math.random() * rect.height;
-                     
-                     heart.style.left = randomX + 'px';
-                     heart.style.top = randomY + 'px';
-                     
-                     // 랜덤 애니메이션 선택
-                     const animations = ['heartPop', 'heartFloat1', 'heartFloat2', 'heartFloat3'];
-                     const randomAnimation = animations[Math.floor(Math.random() * animations.length)];
-                     heart.style.animation = `${randomAnimation} 1.2s ease-out`;
-                     
-                     // 랜덤 딜레이
-                     heart.style.animationDelay = (i * 0.1) + 's';
-                     
-                     element.style.position = 'relative';
-                     element.appendChild(heart);
-                     
-                     // 애니메이션 완료 후 제거
+                     // 3단계: 웹사이트 두둥탁 등장
+                     mainContent.classList.add('revealed');
                      setTimeout(() => {
-                         if (heart.parentNode) {
-                             heart.remove();
+                         mainContent.classList.add('tada');
+                         console.log('🎉 Website revealed with TADA effect!');
+                     }, 100);
+                     
+                 }, 1200);
+             }
+         }
+         
+         // 2초 후 자동으로 안개 걷히는 효과 시작
+         setTimeout(startFogClearEffect, 2000);
+        
+         // 클릭으로 안개 걷히는 효과 시작
+         document.addEventListener('click', function(e) {
+             if (e.target.closest('#loading-screen')) {
+                 console.log('🖱️ Loading screen clicked - starting fog effect...');
+                 startFogClearEffect();
+             }
+         });
+        
+         // 간단한 하트 애니메이션
+         document.addEventListener('click', function(e) {
+             const element = e.target.closest('.heart-feedback');
+             if (!element) return;
+             
+             console.log('Button clicked:', element.textContent);
+             
+             // CTA 버튼 확인 (더 알아보기, 자세히 보기 포함)
+             const isCTA = element.classList.contains('cta-special') || 
+                          element.textContent.includes('체험') ||
+                          element.textContent.includes('상담') ||
+                          element.textContent.includes('데모') ||
+                          element.textContent.includes('더 알아보기') ||
+                          element.textContent.includes('자세히 보기');
+             
+             if (isCTA) {
+                 console.log('🎉 CTA detected! Creating small hearts burst...');
+                 
+                 // 클릭 위치에서 작은 하트들이 튀어나옴
+                 const clickX = e.clientX;
+                 const clickY = e.clientY;
+                 
+                 // 12개의 작은 하트 생성
+                 for (let i = 0; i < 12; i++) {
+                     const heart = document.createElement('div');
+                     heart.textContent = '🧡'; // 주황색 하트
+                     heart.style.cssText = `
+                         position: fixed;
+                         left: ${clickX}px;
+                         top: ${clickY}px;
+                         font-size: 1.5rem;
+                         z-index: 999999;
+                         pointer-events: none;
+                         transform: translate(-50%, -50%);
+                     `;
+                     
+                     document.body.appendChild(heart);
+                     
+                     // 랜덤한 방향으로 작게 튀어나가는 애니메이션
+                     const randomAngle = Math.random() * 360;
+                     const randomDistance = 50 + Math.random() * 80; // 작은 거리
+                     const endX = Math.cos(randomAngle * Math.PI / 180) * randomDistance;
+                     const endY = Math.sin(randomAngle * Math.PI / 180) * randomDistance - 30; // 약간 위로
+                     
+                     heart.animate([
+                         { 
+                             transform: 'translate(-50%, -50%) scale(0)', 
+                             opacity: 0 
+                         },
+                         { 
+                             transform: 'translate(-50%, -50%) scale(1.2)', 
+                             opacity: 1, 
+                             offset: 0.2 
+                         },
+                         { 
+                             transform: `translate(calc(-50% + ${endX}px), calc(-50% + ${endY}px)) scale(0.8)`, 
+                             opacity: 0.7,
+                             offset: 0.8
+                         },
+                         { 
+                             transform: `translate(calc(-50% + ${endX}px), calc(-50% + ${endY - 20}px)) scale(0)`, 
+                             opacity: 0 
                          }
-                     }, 1200 + (i * 100));
+                     ], {
+                         duration: 1000 + Math.random() * 300,
+                         easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                         delay: i * 30 // 빠른 연쇄
+                     });
+                     
+                     console.log('🧡 Small orange heart created:', i + 1);
+                     setTimeout(() => heart.remove(), 1500);
                  }
+             } else {
+                 // 일반 하트 (기존 방식)
+                 const heart = document.createElement('div');
+                 heart.textContent = '💜';
+                 heart.style.cssText = `
+                     position: fixed;
+                     left: ${e.clientX}px;
+                     top: ${e.clientY}px;
+                     font-size: 2rem;
+                     z-index: 999999;
+                     pointer-events: none;
+                     transform: translate(-50%, -50%);
+                 `;
+                 
+                 document.body.appendChild(heart);
+                 
+                 heart.animate([
+                     { transform: 'translate(-50%, -50%) scale(0)', opacity: 0 },
+                     { transform: 'translate(-50%, -50%) scale(1.2)', opacity: 1, offset: 0.5 },
+                     { transform: 'translate(-50%, -50%) scale(0) translateY(-50px)', opacity: 0 }
+                 ], {
+                     duration: 800,
+                     easing: 'ease-out'
+                 });
+                 
+                 setTimeout(() => heart.remove(), 1000);
              }
          });
         
